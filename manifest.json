@@ -1,0 +1,25 @@
+{
+  "name": "BEU eSports Club — Booyah Cup S1",
+  "short_name": "BEU Cup",
+  "description": "Official Free Fire India tournament app for BEU eSports Club (GEC Kishanganj). Register squads, view live slots, room credentials, and standings.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B0C",
+  "theme_color": "#E50914",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
