@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEU eSports Club — Booyah Cup S1</title>
+  <style>
+    :root {
+      --bg: #0B0B0C;
+      --card: #16161A;
+      --border: #2A2A32;
+      --crimson: #E50914;
+      --silver: #D1D5DB;
+      --white: #FFFFFF;
+      --green: #10B981;
+      --amber: #F59E0B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--white); padding-bottom: 76px; }
+    header {
+      background: linear-gradient(180deg, #1A0507 0%, #0B0B0C 100%);
+      border-bottom: 2px solid var(--crimson);
+      padding: 16px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.25rem; letter-spacing: 1px; color: var(--white); }
+    header p { font-size: 0.75rem; color: var(--crimson); font-weight: 700; margin-top: 4px; letter-spacing: 1.5px; }
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--silver); border-left: 3px solid var(--crimson); padding-left: 8px; }
+    label { display: block; font-size: 0.78rem; color: var(--silver); margin: 8px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0F0F12;
+      color: var(--white);
+      font-size: 0.9rem;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--crimson);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #2A2A32; }
+    button.small { width: auto; padding: 6px 10px; margin-top: 0; font-size: 0.78rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box { background: #0F0F12; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-box .num { font-size: 1.4rem; font-weight: 800; color: var(--crimson); }
+    .stat-box .lbl { font-size: 0.72rem; color: var(--silver); }
+    .pill-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #23232A;
+      color: var(--silver);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      cursor: pointer;
+      width: auto;
+      margin: 0;
+    }
+    .pill.active { background: var(--crimson); color: var(--white); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--silver); font-weight: 600; }
+    .badge { padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
+    .badge.VERIFIED { background: #064E3B; color: #34D399; }
+    .badge.PENDING { background: #78350F; color: #FBBF24; }
+    .badge.REJECTED { background: #7F1D1D; color: #F87171; }
+    .room-secret {
+      background: #0F0F12;
+      border: 1px dashed var(--crimson);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #121216;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 100;
+    }
+    nav button {
+      background: none;
+      margin: 0;
+      padding: 4px;
+      width: auto;
+      font-size: 0.72rem;
+      color: var(--silver);
+      font-weight: 600;
+    }
+    nav button.active { color: var(--crimson); }
+    #toast {
+      position: fixed;
+      top: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #000;
+      padding: 8px 16px; border-radius: 20px;
+      font-size: 0.82rem; font-weight: 700;
+      display: none; z-index: 200;
+    }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+<div id="toast">Saved!</div>
+
+<header>
+  <h1>BEU eSports Club</h1>
+  <p>BOOYAH CUP S1 • PLAY / COMPETE / GROW</p>
+</header>
+
+<div class="container">
+  <!-- HOME TAB -->
+  <div id="tab-home" class="tab-view active">
+    <div class="card">
+      <h2>Live Tournament Overview</h2>
+      <div class="grid-2">
+        <div class="stat-box"><div class="num" id="stat-total">0</div><div class="lbl">Registered</div></div>
+        <div class="stat-box"><div class="num" id="stat-verified">0</div><div class="lbl">Verified Squads</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Custom Room Credentials</h2>
+      <div id="room-display" class="room-secret">
+        <p style="color:var(--silver);font-size:0.85rem;">LOCKED — Revealed 15 min before match start</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Rules & Scoring</h2>
+      <p style="font-size:0.82rem;color:var(--silver);line-height:1.5;">
+        • Mobile-only (Free Fire India). Emulators & hacks = instant DQ.<br/>
+        • Placement Pts: 1st=12, 2nd=9, 3rd=8, 4th=7, 5th=6, 6th=5, 7th=4, 8th=3, 9th=2, 10th=1.<br/>
+        • Kill Pts: 1 point per kill.<br/>
+        • Tie-Breaker: Total Pts → Booyahs → Kills → Placement Pts.
+      </p>
+    </div>
+  </div>
+
+  <!-- REGISTER TAB -->
+  <div id="tab-register" class="tab-view">
+    <div class="card">
+      <h2>Squad Registration</h2>
+      <form id="reg-form">
+        <label>Squad Name *</label>
+        <input id="r-squad" required placeholder="e.g. Kishanganj Strikers" />
+        <label>College / Campus *</label>
+        <input id="r-college" required placeholder="e.g. GEC Kishanganj" />
+        <label>Captain Name *</label>
+        <input id="r-cap-name" required />
+        <label>Captain WhatsApp *</label>
+        <input id="r-cap-phone" required placeholder="+91 ..." />
+        <div class="grid-2">
+          <div><label>Player 1 (Capt) IGN *</label><input id="p1-ign" required /></div>
+          <div><label>Player 1 UID *</label><input id="p1-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Player 2 IGN *</label><input id="p2-ign" required /></div>
+          <div><label>Player 2 UID *</label><input id="p2-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Player 3 IGN *</label><input id="p3-ign" required /></div>
+          <div><label>Player 3 UID *</label><input id="p3-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Player 4 IGN *</label><input id="p4-ign" required /></div>
+          <div><label>Player 4 UID *</label><input id="p4-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Sub IGN (Optional)</label><input id="sub-ign" /></div>
+          <div><label>Sub UID (Optional)</label><input id="sub-uid" /></div>
+        </div>
+        <button type="submit">Submit Squad Registration</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SLOTS TAB -->
+  <div id="tab-slots" class="tab-view">
+    <div class="card">
+      <h2>Live Group Slots</h2>
+      <div class="pill-row">
+        <button class="pill active" onclick="showSlotGroup('Group A', this)">Group A</button>
+        <button class="pill" onclick="showSlotGroup('Group B', this)">Group B</button>
+        <button class="pill" onclick="showSlotGroup('Group C', this)">Group C</button>
+        <button class="pill" onclick="showSlotGroup('Standby', this)">Standby</button>
+      </div>
+      <table>
+        <thead><tr><th>Slot</th><th>Squad Name</th><th>Status</th></tr></thead>
+        <tbody id="slots-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STANDINGS TAB -->
+  <div id="tab-standings" class="tab-view">
+    <div class="card">
+      <h2>Overall Standings</h2>
+      <table>
+        <thead><tr><th>#</th><th>Squad</th><th>MP</th><th>WW</th><th>P.Pts</th><th>Kills</th><th>Total</th></tr></thead>
+        <tbody id="standings-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tab-admin" class="tab-view">
+    <div class="card" id="admin-login-box">
+      <h2>Admin Login</h2>
+      <label>Select Role</label>
+      <select id="admin-role">
+        <option value="head">Head Admin</option>
+        <option value="host">Room Host</option>
+        <option value="score">Scorekeeper</option>
+        <option value="mod">Coordinator / Mod</option>
+      </select>
+      <label>Enter Role PIN</label>
+      <input type="password" id="admin-pin" placeholder="Enter PIN" />
+      <button onclick="adminLogin()">Unlock Panel</button>
+    </div>
+
+    <div id="admin-panel" style="display:none;">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.85rem;color:var(--green);font-weight:700;" id="active-role-label">Logged In</span>
+        <button class="small secondary" onclick="adminLogout()">Logout</button>
+      </div>
+
+      <!-- ROOM HOST CONTROLS -->
+      <div class="card" id="panel-room">
+        <h2>Room Host Controls</h2>
+        <label>Group / Stage</label>
+        <select id="rc-group"><option>Group A</option><option>Group B</option><option>Group C</option><option>Grand Final</option></select>
+        <label>Map</label>
+        <select id="rc-map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option></select>
+        <label>Match Time</label>
+        <input id="rc-time" placeholder="e.g. 08:30 PM IST" />
+        <label>Room ID</label>
+        <input id="rc-id" placeholder="Enter Room ID" />
+        <label>Password</label>
+        <input id="rc-pass" placeholder="Enter Password" />
+        <label>Visibility</label>
+        <select id="rc-reveal">
+          <option value="false">LOCKED (Hidden from players)</option>
+          <option value="true">REVEALED (Visible to all)</option>
+        </select>
+        <button onclick="saveRoomConfig()">Update Room Details</button>
+      </div>
+
+      <!-- SCOREKEEPER CONTROLS -->
+      <div class="card" id="panel-score">
+        <h2>Scorekeeper Match Entry</h2>
+        <div class="grid-2">
+          <div>
+            <label>Group</label>
+            <select id="sc-group" onchange="renderScoreInputs()"><option>Group A</option><option>Group B</option><option>Group C</option></select>
+          </div>
+          <div>
+            <label>Match #</label>
+            <input id="sc-match" type="number" value="1" min="1" />
+          </div>
+        </div>
+        <div id="score-inputs-list" style="margin-top:10px;"></div>
+        <button onclick="saveMatchScores()">Save Match Scores</button>
+      </div>
+
+      <!-- COORDINATOR / MOD CONTROLS -->
+      <div class="card" id="panel-squads">
+        <h2>Squad Verification & Group Allotment</h2>
+        <div id="admin-squads-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('home', this)">Home</button>
+  <button onclick="switchTab('register', this)">Register</button>
+  <button onclick="switchTab('slots', this)">Slots</button>
+  <button onclick="switchTab('standings', this)">Standings</button>
+  <button onclick="switchTab('admin', this)">Admin</button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc }
+    from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyClVfK4z_dV9LEfq7tGw6-ALynIEJLy4s8",
+    authDomain: "beu-esports-club.firebaseapp.com",
+    projectId: "beu-esports-club",
+    storageBucket: "beu-esports-club.firebasestorage.app",
+    messagingSenderId: "964923500859",
+    appId: "1:964923500859:web:b9f10d8210aecc14252f1e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const PINS = { head: "BEU2026", host: "HOST2026", score: "SCORE2026", mod: "MOD2026" };
+  const PLACE_PTS = { 1:12, 2:9, 3:8, 4:7, 5:6, 6:5, 7:4, 8:3, 9:2, 10:1, 11:0, 12:0 };
+
+  let allSquads = [];
+  let allMatches = [];
+  let activeSlotGroup = "Group A";
+  let currentRole = null;
+
+  function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2500);
+  }
+
+  window.switchTab = (tab, btn) => {
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  };
+
+  // Real-time listeners
+  onSnapshot(collection(db, "squads"), snap => {
+    allSquads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("stat-total").textContent = allSquads.length;
+    document.getElementById("stat-verified").textContent = allSquads.filter(s => s.status === "VERIFIED").length;
+    renderSlots();
+    renderAdminSquads();
+    renderScoreInputs();
+    renderStandings();
+  });
+
+  onSnapshot(doc(db, "roomConfig", "current"), snap => {
+    const box = document.getElementById("room-display");
+    if (!snap.exists()) return;
+    const d = snap.data();
+    if (d.revealed) {
+      box.innerHTML = `
+        <div style="font-size:0.8rem;color:var(--crimson);font-weight:700;">${d.groupName || ''} • ${d.map || ''} • ${d.matchTime || ''}</div>
+        <div style="margin:6px 0;font-size:1.1rem;font-weight:800;">ID: ${d.roomId || '-'}</div>
+        <div style="font-size:1.05rem;font-weight:700;color:var(--green);">PASS: ${d.password || '-'}</div>
+      `;
+    } else {
+      box.innerHTML = `<p style="color:var(--silver);font-size:0.85rem;">LOCKED — Revealed 15 min before match start</p>`;
+    }
+  });
+
+  onSnapshot(collection(db, "matches"), snap => {
+    allMatches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderStandings();
+  });
+
+  // Squad Registration
+  document.getElementById("reg-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      await addDoc(collection(db, "squads"), {
+        squadName: document.getElementById("r-squad").value.trim(),
+        college: document.getElementById("r-college").value.trim(),
+        captainName: document.getElementById("r-cap-name").value.trim(),
+        captainPhone: document.getElementById("r-cap-phone").value.trim(),
+        players: [
+          { ign: document.getElementById("p1-ign").value.trim(), uid: document.getElementById("p1-uid").value.trim() },
+          { ign: document.getElementById("p2-ign").value.trim(), uid: document.getElementById("p2-uid").value.trim() },
+          { ign: document.getElementById("p3-ign").value.trim(), uid: document.getElementById("p3-uid").value.trim() },
+          { ign: document.getElementById("p4-ign").value.trim(), uid: document.getElementById("p4-uid").value.trim() }
+        ],
+        sub: { ign: document.getElementById("sub-ign").value.trim(), uid: document.getElementById("sub-uid").value.trim() },
+        status: "PENDING",
+        group: "Unallocated",
+        slot: null,
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      toast("Squad Registered Successfully!");
+    } catch (err) {
+      alert("Error saving registration: " + err.message);
+    }
+  });
+
+  window.showSlotGroup = (grp, btn) => {
+    activeSlotGroup = grp;
+    btn.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderSlots();
+  };
+
+  function renderSlots() {
+    const tb = document.getElementById("slots-tbody");
+    const list = allSquads.filter(s => s.group === activeSlotGroup).sort((a, b) => (a.slot || 99) - (b.slot || 99));
+    tb.innerHTML = list.length ? list.map((s, i) => `
+      <tr>
+        <td><b>${activeSlotGroup === "Standby" ? "SB-" : "Slot "}${s.slot || i + 1}</b></td>
+        <td>${s.squadName}</td>
+        <td><span class="badge ${s.status}">${s.status}</span></td>
+      </tr>
+    `).join("") : `<tr><td colspan="3" style="text-align:center;color:var(--silver);">No squads assigned yet.</td></tr>`;
+  }
+
+  function renderStandings() {
+    const map = {};
+    allMatches.forEach(m => {
+      (m.results || []).forEach(r => {
+        if (!map[r.squadName]) map[r.squadName] = { squad: r.squadName, mp: 0, ww: 0, pPts: 0, kills: 0, total: 0 };
+        map[r.squadName].mp += 1;
+        if (Number(r.placement) === 1) map[r.squadName].ww += 1;
+        map[r.squadName].pPts += Number(r.placementPts || 0);
+        map[r.squadName].kills += Number(r.kills || 0);
+        map[r.squadName].total += Number(r.totalPts || 0);
+      });
+    });
+    const sorted = Object.values(map).sort((a, b) =>
+      b.total - a.total || b.ww - a.ww || b.kills - a.kills || b.pPts - a.pPts
+    );
+    const tb = document.getElementById("standings-tbody");
+    tb.innerHTML = sorted.length ? sorted.map((s, i) => `
+      <tr>
+        <td><b>${i + 1}</b></td><td>${s.squad}</td><td>${s.mp}</td><td>${s.ww}</td><td>${s.pPts}</td><td>${s.kills}</td><td><b>${s.total}</b></td>
+      </tr>
+    `).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--silver);">No match scores recorded yet.</td></tr>`;
+  }
+
+  // Admin Login
+  window.adminLogin = () => {
+    const role = document.getElementById("admin-role").value;
+    const pin = document.getElementById("admin-pin").value.trim();
+    if (pin !== PINS[role]) return alert("Invalid PIN for selected role!");
+    currentRole = role;
+    document.getElementById("admin-login-box").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+    document.getElementById("active-role-label").textContent = "Role: " + role.toUpperCase();
+    document.getElementById("panel-room").style.display = (role === "head" || role === "host") ? "block" : "none";
+    document.getElementById("panel-score").style.display = (role === "head" || role === "score") ? "block" : "none";
+    document.getElementById("panel-squads").style.display = (role === "head" || role === "mod") ? "block" : "none";
+    renderAdminSquads();
+    renderScoreInputs();
+  };
+
+  window.adminLogout = () => {
+    currentRole = null;
+    document.getElementById("admin-panel").style.display = "none";
+    document.getElementById("admin-login-box").style.display = "block";
+    document.getElementById("admin-pin").value = "";
+  };
+
+  window.saveRoomConfig = async () => {
+    await setDoc(doc(db, "roomConfig", "current"), {
+      groupName: document.getElementById("rc-group").value,
+      map: document.getElementById("rc-map").value,
+      matchTime: document.getElementById("rc-time").value.trim(),
+      roomId: document.getElementById("rc-id").value.trim(),
+      password: document.getElementById("rc-pass").value.trim(),
+      revealed: document.getElementById("rc-reveal").value === "true"
+    });
+    toast("Room Details Updated!");
+  };
+
+  function renderAdminSquads() {
+    const div = document.getElementById("admin-squads-list");
+    if (!div) return;
+    div.innerHTML = allSquads.map(s => `
+      <div style="border-bottom:1px solid var(--border);padding:10px 0;">
+        <div style="display:flex;justify-content:space-between;">
+          <b>${s.squadName}</b>
+          <span class="badge ${s.status}">${s.status}</span>
+        </div>
+        <div style="font-size:0.75rem;color:var(--silver);">${s.college} • ${s.captainName} (${s.captainPhone})</div>
+        <div class="row-actions">
+          <button class="small" style="background:#065F46;" onclick="setStatus('${s.id}','VERIFIED')">Approve</button>
+          <button class="small" style="background:#991B1B;" onclick="setStatus('${s.id}','REJECTED')">Reject</button>
+          <select style="width:auto;padding:4px;font-size:0.78rem;" onchange="assignGroup('${s.id}', this.value)">
+            ${["Unallocated","Group A","Group B","Group C","Standby"].map(g =>
+              `<option value="${g}" ${s.group === g ? "selected" : ""}>${g}</option>`
+            ).join("")}
+          </select>
+          <button class="small secondary" onclick="removeSquad('${s.id}')">Del</button>
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--silver);font-size:0.82rem;">No squads registered yet.</p>`;
+  }
+
+  window.setStatus = async (id, status) => {
+    await updateDoc(doc(db, "squads", id), { status });
+    toast("Marked " + status);
+  };
+
+  window.assignGroup = async (id, group) => {
+    const existing = allSquads.filter(s => s.group === group && s.id !== id).length;
+    await updateDoc(doc(db, "squads", id), { group, slot: group === "Unallocated" ? null : existing + 1 });
+    toast("Assigned to " + group);
+  };
+
+  window.removeSquad = async (id) => {
+    if (confirm("Delete this squad?")) {
+      await deleteDoc(doc(db, "squads", id));
+      toast("Squad deleted");
+    }
+  };
+
+  window.renderScoreInputs = () => {
+    const grp = document.getElementById("sc-group").value;
+    const list = allSquads.filter(s => s.group === grp);
+    const box = document.getElementById("score-inputs-list");
+    box.innerHTML = list.map(s => `
+      <div class="grid-2" style="margin-bottom:8px;align-items:center;">
+        <div style="font-size:0.82rem;font-weight:600;">${s.squadName}</div>
+        <div class="grid-2">
+          <input type="number" class="sc-place" data-id="${s.id}" data-name="${s.squadName}" placeholder="Rank 1-12" min="1" max="12" />
+          <input type="number" class="sc-kills" data-id="${s.id}" placeholder="Kills" min="0" />
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--silver);font-size:0.8rem;">Assign squads to ${grp} first.</p>`;
+  };
+
+  window.saveMatchScores = async () => {
+    const grp = document.getElementById("sc-group").value;
+    const matchNumber = Number(document.getElementById("sc-match").value || 1);
+    const places = document.querySelectorAll(".sc-place");
+    const kills = document.querySelectorAll(".sc-kills");
+    const results = [];
+    places.forEach((p, i) => {
+      const rank = Number(p.value);
+      const k = Number(kills[i].value || 0);
+      if (rank >= 1 && rank <= 12) {
+        const pPts = PLACE_PTS[rank] || 0;
+        results.push({
+          squadId: p.dataset.id,
+          squadName: p.dataset.name,
+          placement: rank,
+          kills: k,
+          placementPts: pPts,
+          totalPts: pPts + k
+        });
+      }
+    });
+    if (!results.length) return alert("Enter at least one squad's rank!");
+    await addDoc(collection(db, "matches"), { group: grp, matchNumber, results, createdAt: Date.now() });
+    toast("Match scores saved!");
+  };
+</script>
+</body>
+</html>
