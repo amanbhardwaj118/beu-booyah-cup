@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BEU eSports Club — Booyah Cup S1</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#E50914" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08080A;
+      --surface: #121216;
+      --card: #16161C;
+      --card-2: #1E1E26;
+      --border: #2B2B36;
+      --crimson: #E50914;
+      --crimson-dark: #A5060E;
+      --crimson-glow: rgba(229, 9, 20, 0.35);
+      --silver: #E2E8F0;
+      --muted: #8B92A2;
+      --white: #FFFFFF;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --danger: #EF4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(229,9,20,0.22) 0%, transparent 42%),
+        linear-gradient(180deg, #0D0D10 0%, var(--bg) 100%);
+      background-attachment: fixed;
+      color: var(--white);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .esports-font {
+      font-family: 'Chakra Petch', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    /* TOP APP BAR */
+    header {
+      position: sticky; top: 0; z-index: 90;
+      background: rgba(12, 12, 15, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(229,9,20,0.42);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-img {
+      width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
+      border: 1.5px solid var(--crimson); box-shadow: 0 0 14px var(--crimson-glow); background: #000;
+    }
+    .brand-meta h1 { font-size: 1rem; line-height: 1.05; color: var(--white); }
+    .brand-meta span { font-size: 0.6rem; color: var(--crimson); font-weight: 700; letter-spacing: 1.4px; display: block; margin-top: 2px; }
+    .live-badge {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.64rem; font-weight: 700; color: #34D399;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.38);
+      padding: 4px 9px; border-radius: 99px;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .tab-view { display: none; animation: slideUp 0.2s ease; }
+    .tab-view.active { display: block; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #210609 0%, #14141B 58%, #1A1A22 100%);
+      border: 1px solid rgba(229,9,20,0.48);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -40px; top: -40px;
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, var(--crimson-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-logo {
+      width: 78px; height: 78px; flex-shrink: 0;
+      border-radius: 14px; object-fit: cover;
+      border: 2px solid var(--crimson);
+      box-shadow: 0 0 20px var(--crimson-glow);
+      background: #000;
+    }
+    .hero-tag {
+      display: inline-block; font-size: 0.58rem; font-weight: 700; letter-spacing: 1px;
+      background: var(--crimson); color: var(--white);
+      padding: 2px 7px; border-radius: 4px; margin-bottom: 5px;
+    }
+    .hero h2 { font-size: 1.28rem; line-height: 1.1; margin-bottom: 4px; }
+    .hero p { font-size: 0.72rem; color: var(--silver); line-height: 1.35; }
+
+    /* HORIZONTAL SWIPEABLE TIMERS */
+    .section-hdr {
+      font-size: 0.74rem; color: var(--silver); text-transform: uppercase;
+      letter-spacing: 1px; font-weight: 700; margin: 4px 0 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .section-hdr span { font-size: 0.65rem; color: var(--muted); font-weight: 500; text-transform: none; }
+    .timers-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px;
+      scroll-snap-type: x mandatory; margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .timers-strip::-webkit-scrollbar { height: 3px; }
+    .timers-strip::-webkit-scrollbar-thumb { background: var(--crimson); border-radius: 4px; }
+    .timer-card {
+      flex: 0 0 185px; scroll-snap-align: start;
+      background: linear-gradient(145deg, #1E070A 0%, var(--card) 60%);
+      border: 1px solid rgba(229,9,20,0.45);
+      border-radius: 13px; padding: 12px;
+    }
+    .timer-card .tc-stage { font-family: 'Chakra Petch', sans-serif; font-size: 0.85rem; color: var(--white); font-weight: 700; }
+    .timer-card .tc-map { font-size: 0.68rem; color: var(--crimson); font-weight: 600; margin-top: 2px; }
+    .timer-card .tc-time {
+      font-family: 'Chakra Petch', sans-serif; font-size: 1.25rem; font-weight: 700;
+      color: var(--white); margin-top: 8px; letter-spacing: 1px;
+    }
+    .timer-card .tc-status { font-size: 0.62rem; color: var(--muted); margin-top: 2px; }
+
+    /* CARDS */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 15px; margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .card-title {
+      font-size: 0.92rem; color: var(--white); margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title::before {
+      content: ""; width: 4px; height: 15px; background: var(--crimson);
+      border-radius: 2px; box-shadow: 0 0 8px var(--crimson);
+    }
+
+    /* STATS & BUTTONS */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px 6px; text-align: center;
+    }
+    .stat-box .num { font-family: 'Chakra Petch', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--crimson); line-height: 1; }
+    .stat-box .lbl { font-size: 0.65rem; color: var(--silver); margin-top: 5px; }
+
+    label { display: block; font-size: 0.74rem; color: var(--silver); margin: 10px 0 4px; font-weight: 500; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: #0C0C10;
+      color: var(--white); font-size: 0.88rem; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--crimson); }
+    button {
+      width: 100%; padding: 12px; margin-top: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--crimson) 0%, var(--crimson-dark) 100%);
+      color: var(--white); font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700; font-size: 0.92rem; letter-spacing: 0.8px; text-transform: uppercase;
+      cursor: pointer; box-shadow: 0 4px 14px var(--crimson-glow);
+    }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: #262632; box-shadow: none; }
+    button.small { width: auto; margin: 0; padding: 6px 10px; font-size: 0.7rem; box-shadow: none; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* SEGMENTED TOGGLE */
+    .seg-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0C0C10; border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .seg-btn {
+      margin: 0; padding: 9px; font-size: 0.8rem; border-radius: 8px;
+      background: transparent; color: var(--muted); box-shadow: none;
+    }
+    .seg-btn.active { background: var(--crimson); color: var(--white); box-shadow: 0 2px 10px var(--crimson-glow); }
+
+    .pill-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .pill {
+      width: auto; margin: 0; padding: 6px 13px; border-radius: 99px;
+      background: var(--card-2); color: var(--silver); border: 1px solid var(--border);
+      font-size: 0.74rem; white-space: nowrap; box-shadow: none;
+    }
+    .pill.active { background: var(--crimson); border-color: var(--crimson); color: var(--white); }
+
+    /* CREDENTIAL BOX */
+    .room-box {
+      background: #0B0B0F; border: 1px dashed rgba(229,9,20,0.65);
+      border-radius: 12px; padding: 14px; text-align: center;
+    }
+    .cred-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 10px 12px; margin-top: 8px; text-align: left;
+    }
+    .cred-row span { font-size: 0.65rem; color: var(--muted); display: block; }
+    .cred-row b { font-family: 'Chakra Petch', sans-serif; font-size: 1.15rem; letter-spacing: 1px; }
+    .copy-btn {
+      width: auto; margin: 0; padding: 6px 12px; font-size: 0.7rem;
+      background: rgba(229,9,20,0.18); border: 1px solid var(--crimson); box-shadow: none; border-radius: 6px;
+    }
+
+    /* PODIUM & TABLES */
+    .podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 8px; margin-bottom: 12px; align-items: end; }
+    .pod-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .pod-card.p1 { border-color: #FBBF24; background: linear-gradient(180deg, rgba(251,191,36,0.16), var(--card-2)); padding: 14px 6px; }
+    .pod-card.p2 { border-color: #CBD5E1; }
+    .pod-card.p3 { border-color: #D97706; }
+    .pod-rank { font-family: 'Chakra Petch', sans-serif; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+    .pod-card.p1 .pod-rank { color: #FBBF24; }
+    .pod-name { font-size: 0.76rem; font-weight: 700; margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pod-pts { font-family: 'Chakra Petch', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--crimson); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.6px; }
+    .badge { padding: 3px 7px; border-radius: 5px; font-size: 0.62rem; font-weight: 700; display: inline-block; }
+    .badge.VERIFIED, .badge.RESOLVED { background: rgba(16,185,129,0.16); color: #34D399; border: 1px solid rgba(16,185,129,0.35); }
+    .badge.PENDING, .badge.OPEN, .badge.IN-REVIEW { background: rgba(245,158,11,0.16); color: #FBBF24; border: 1px solid rgba(245,158,11,0.35); }
+    .badge.REJECTED { background: rgba(239,68,68,0.16); color: #F87171; border: 1px solid rgba(239,68,68,0.35); }
+
+    /* RULES */
+    details { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; }
+    summary { font-size: 0.84rem; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+    summary::after { content: "+"; color: var(--crimson); font-weight: 700; }
+    details[open] summary::after { content: "−"; }
+    details p { font-size: 0.78rem; color: var(--silver); margin-top: 8px; line-height: 1.5; }
+
+    /* 5-TAB BOTTOM NAV */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(14, 14, 18, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+    }
+    nav button {
+      background: none; box-shadow: none; margin: 0; padding: 5px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: var(--muted); font-family: 'Inter', sans-serif; font-size: 0.62rem;
+      font-weight: 600; text-transform: none; letter-spacing: 0; border-radius: 8px;
+    }
+    nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    nav button.active { color: var(--crimson); background: rgba(229,9,20,0.1); }
+
+    /* TOAST (Success + Error) */
+    #toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #052e16; padding: 10px 18px;
+      border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      display: none; z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      max-width: 90vw; text-align: center;
+    }
+    #toast.error {
+      background: var(--crimson); color: var(--white);
+      border: 1px solid #FF4D57; box-shadow: 0 8px 24px var(--crimson-glow);
+    }
+
+    /* CUSTOM DARK ESPORTS MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 400;
+      background: rgba(5, 5, 8, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      animation: fadeIn 0.16s ease;
+    }
+    .modal-overlay.show { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      width: 100%; max-width: 340px;
+      background: var(--card);
+      border: 1px solid rgba(229,9,20,0.55);
+      border-radius: 16px; padding: 20px 18px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.7), 0 0 24px rgba(229,9,20,0.18);
+    }
+    .modal-card h3 {
+      font-size: 1.05rem; color: var(--white); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .modal-card h3::before {
+      content: ""; width: 4px; height: 15px; background: var(--crimson); border-radius: 2px;
+    }
+    .modal-card p { font-size: 0.82rem; color: var(--silver); line-height: 1.45; margin-bottom: 10px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .modal-actions button { margin: 0; padding: 10px; font-size: 0.82rem; }
+
+    .item-block { border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .item-block:last-child { border-bottom: none; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+    .slot-banner {
+      background: linear-gradient(90deg, rgba(229,9,20,0.22), var(--card-2));
+      border: 1px solid var(--crimson); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast">Saved!</div>
+
+<!-- CUSTOM IN-APP MODAL (Replaces alert / confirm / prompt) -->
+<div id="app-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 id="modal-title">Notice</h3>
+    <p id="modal-msg"></p>
+    <input id="modal-input" style="display:none;margin-top:6px;" />
+    <div class="modal-actions">
+      <button id="modal-cancel" class="secondary" onclick="closeModal(null)">Cancel</button>
+      <button id="modal-ok" onclick="confirmModal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <img src="icon-192.png" alt="BEU Logo" class="brand-img" />
+    <div class="brand-meta">
+      <h1>BEU eSports Club</h1>
+      <span>PLAY / COMPETE / GROW</span>
+    </div>
+  </div>
+  <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+</header>
+
+<div class="container">
+  <!-- 1. HOME TAB -->
+  <div id="tab-home" class="tab-view active">
+    <div class="hero">
+      <img src="icon-512.png" alt="BEU Crest" class="hero-logo" />
+      <div>
+        <span class="hero-tag">FREE FIRE INDIA • GEC KISHANGANJ</span>
+        <h2>BEU Booyah Cup<br/>Season 1</h2>
+        <p>Official tournament hub with group-locked rooms, live leaderboards &amp; support.</p>
+      </div>
+    </div>
+
+    <div class="section-hdr">Upcoming Matches <span>Swipe →</span></div>
+    <div class="timers-strip" id="timers-strip">
+      <div class="timer-card"><div class="tc-stage">Group A</div><div class="tc-map">Bermuda</div><div class="tc-time">--:--:--</div><div class="tc-status">Loading schedule...</div></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Tournament Overview</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num" id="stat-total">0</div><div class="lbl">Registered</div></div>
+        <div class="stat-box"><div class="num" id="stat-verified">0</div><div class="lbl">Verified</div></div>
+        <div class="stat-box"><div class="num" id="stat-matches">0</div><div class="lbl">Matches</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <h2 class="card-title" style="justify-content:center;">Captain Room Portal</h2>
+      <p style="font-size:0.78rem;color:var(--silver);margin-bottom:4px;">Room ID &amp; Password are locked per group. Only verified squad captains can view their group's credentials.</p>
+      <button onclick="openCaptainPortal()">🔐 Captain Login</button>
+    </div>
+  </div>
+
+  <!-- CAPTAIN PORTAL VIEW -->
+  <div id="tab-captain" class="tab-view">
+    <div class="card" id="cap-login-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2 class="card-title" style="margin:0;">Captain Login</h2>
+        <button class="small secondary" onclick="jumpTo('home')">← Back</button>
+      </div>
+      <label>Registered Captain WhatsApp Number</label>
+      <input id="cap-phone-in" placeholder="e.g. +919876543210" />
+      <label>4-Digit Team PIN</label>
+      <input id="cap-pin-in" type="password" maxlength="6" placeholder="Enter your Team PIN" />
+      <button onclick="captainLogin()">Access Squad Portal</button>
+      <p style="font-size:0.72rem;color:var(--muted);margin-top:10px;text-align:center;">Forgot your PIN? Contact the Head Admin on WhatsApp to reset it.</p>
+    </div>
+
+    <div id="cap-portal-box" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <b style="font-size:1rem;" id="cp-squad-name">Squad</b>
+            <div style="font-size:0.72rem;color:var(--muted);" id="cp-college">College</div>
+          </div>
+          <button class="small secondary" onclick="captainLogout()">Logout</button>
+        </div>
+        <div class="slot-banner">
+          <div>
+            <div style="font-size:0.65rem;color:var(--silver);text-transform:uppercase;">Assigned Group</div>
+            <b style="font-size:0.95rem;" id="cp-group">Unallocated</b>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.65rem;color:var(--silver);text-transform:uppercase;">Your Slot</div>
+            <b style="font-size:1.1rem;color:var(--crimson);" id="cp-slot">—</b>
+          </div>
+        </div>
+        <div id="cp-room-area" class="room-box"></div>
+      </div>
+
+      <!-- IN-APP SUPPORT TICKETS -->
+      <div class="card">
+        <h2 class="card-title">Support Tickets (Contact Admin)</h2>
+        <label>Issue Category</label>
+        <select id="tk-cat">
+          <option>Wrong Slot</option>
+          <option>Forgot / Change PIN</option>
+          <option>Substitute Player Request</option>
+          <option>Match Dispute</option>
+          <option>Other</option>
+        </select>
+        <label>Describe Your Issue</label>
+        <textarea id="tk-msg" placeholder="Write clearly so admin can resolve quickly..."></textarea>
+        <button onclick="submitTicket()">Submit Ticket</button>
+        <div id="cap-tickets-list" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. REGISTER TAB -->
+  <div id="tab-register" class="tab-view">
+    <div class="card">
+      <h2 class="card-title">Squad Registration</h2>
+      <form id="reg-form">
+        <label>Squad Name *</label>
+        <input id="r-squad" required placeholder="e.g. Kishanganj Strikers" />
+        <label>College / Campus *</label>
+        <input id="r-college" required placeholder="e.g. GEC Kishanganj" />
+        <div class="grid-2">
+          <div><label>Captain Name *</label><input id="r-cap-name" required /></div>
+          <div><label>Captain WhatsApp *</label><input id="r-cap-phone" required placeholder="10-digit number" /></div>
+        </div>
+        <label>Create 4-Digit Team PIN * (Used for Captain Login)</label>
+        <input id="r-pin" required minlength="4" maxlength="6" placeholder="e.g. 4589" />
+        <div class="grid-2">
+          <div><label>Player 1 (IGL) IGN *</label><input id="p1-ign" required /></div>
+          <div><label>Player 1 UID *</label><input id="p1-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Player 2 IGN *</label><input id="p2-ign" required /></div>
+          <div><label>Player 2 UID *</label><input id="p2-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Player 3 IGN *</label><input id="p3-ign" required /></div>
+          <div><label>Player 3 UID *</label><input id="p3-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Player 4 IGN *</label><input id="p4-ign" required /></div>
+          <div><label>Player 4 UID *</label><input id="p4-uid" required /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Sub IGN (Optional)</label><input id="sub-ign" /></div>
+          <div><label>Sub UID (Optional)</label><input id="sub-uid" /></div>
+        </div>
+        <button type="submit">Submit Squad Registration</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. LIVE HUB TAB (SLOTS + STANDINGS COMBINED) -->
+  <div id="tab-hub" class="tab-view">
+    <div class="seg-toggle">
+      <button class="seg-btn active" id="seg-slots-btn" onclick="switchHubView('slots')">Slots</button>
+      <button class="seg-btn" id="seg-standings-btn" onclick="switchHubView('standings')">Standings</button>
+    </div>
+
+    <div id="hub-slots-view" class="card">
+      <h2 class="card-title">Live Group Slot Matrix</h2>
+      <div class="pill-row">
+        <button class="pill active" onclick="showSlotGroup('Group A', this)">Group A</button>
+        <button class="pill" onclick="showSlotGroup('Group B', this)">Group B</button>
+        <button class="pill" onclick="showSlotGroup('Group C', this)">Group C</button>
+        <button class="pill" onclick="showSlotGroup('Standby', this)">Standby</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Slot</th><th>Squad Name</th><th>College</th><th>Status</th></tr></thead>
+          <tbody id="slots-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="hub-standings-view" class="card" style="display:none;">
+      <h2 class="card-title">Leaderboard &amp; Standings</h2>
+      <div class="pill-row">
+        <button class="pill active" onclick="filterStandings('ALL', this)">Overall</button>
+        <button class="pill" onclick="filterStandings('Group A', this)">Group A</button>
+        <button class="pill" onclick="filterStandings('Group B', this)">Group B</button>
+        <button class="pill" onclick="filterStandings('Group C', this)">Group C</button>
+      </div>
+      <div id="podium-box" class="podium"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Squad</th><th>MP</th><th>WW</th><th>P.Pts</th><th>Kills</th><th>Total</th></tr></thead>
+          <tbody id="standings-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. RULES TAB -->
+  <div id="tab-rules" class="tab-view">
+    <div class="card">
+      <h2 class="card-title">Official Rules &amp; Scoring</h2>
+      <details open>
+        <summary>Placement &amp; Kill Points</summary>
+        <p>1st = 12 • 2nd = 9 • 3rd = 8 • 4th = 7 • 5th = 6 • 6th = 5 • 7th = 4 • 8th = 3 • 9th = 2 • 10th = 1 • 11th–12th = 0.<br/>Every elimination awards <b>+1 Kill Point</b>.</p>
+      </details>
+      <details open>
+        <summary>Tie-Breaker Hierarchy</summary>
+        <p>1. Total Points<br/>2. Total Booyahs (1st place finishes)<br/>3. Total Kills<br/>4. Total Placement Points</p>
+      </details>
+      <details>
+        <summary>Device &amp; Anti-Cheat Policy</summary>
+        <p>Mobile-only (Free Fire India). Emulators, panels, scripts, teaming, or unverified substitute players result in instant squad disqualification.</p>
+      </details>
+      <details>
+        <summary>Group-Locked Room Access</summary>
+        <p>Use the <b>Captain Login</b> button on the Home tab with your registered WhatsApp number and Team PIN. Only verified squads in a group can view that group's Room ID &amp; Password.</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- 5. ADMIN TAB -->
+  <div id="tab-admin" class="tab-view">
+    <div class="card" id="admin-login-box">
+      <h2 class="card-title">Role-Based Admin Login</h2>
+      <label>Select Role</label>
+      <select id="admin-role">
+        <option value="head">Head Admin</option>
+        <option value="host">Room Host</option>
+        <option value="score">Scorekeeper</option>
+        <option value="mod">Coordinator / Mod</option>
+      </select>
+      <label>Enter Role PIN</label>
+      <input type="password" id="admin-pin" placeholder="Enter PIN" />
+      <button onclick="adminLogin()">Unlock Panel</button>
+    </div>
+
+    <div id="admin-panel" style="display:none;">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:0.84rem;color:var(--green);font-weight:700;" id="active-role-label">Logged In</span>
+        <button class="small secondary" onclick="adminLogout()">Logout</button>
+      </div>
+
+      <!-- HEAD ADMIN: CHANGE ALL ROLE PINS IN-APP -->
+      <div class="card" id="panel-pins">
+        <h2 class="card-title">Manage Admin Role PINs</h2>
+        <div class="grid-2">
+          <div><label>Head Admin PIN</label><input id="pin-head" /></div>
+          <div><label>Room Host PIN</label><input id="pin-host" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Scorekeeper PIN</label><input id="pin-score" /></div>
+          <div><label>Coordinator PIN</label><input id="pin-mod" /></div>
+        </div>
+        <button onclick="saveAdminPins()">Save New Role PINs</button>
+      </div>
+
+      <!-- ROOM HOST: PER-GROUP ROOMS & TIMERS -->
+      <div class="card" id="panel-room">
+        <h2 class="card-title">Room Host (Per-Group &amp; Timers)</h2>
+        <div class="grid-2">
+          <div>
+            <label>Group / Stage</label>
+            <select id="rc-group" onchange="loadRoomForm()">
+              <option>Group A</option><option>Group B</option><option>Group C</option><option>Grand Final</option>
+            </select>
+          </div>
+          <div>
+            <label>Map</label>
+            <select id="rc-map"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option></select>
+          </div>
+        </div>
+        <label>Match Date &amp; Time (Countdown Timer)</label>
+        <input id="rc-time" type="datetime-local" />
+        <div class="grid-2">
+          <div><label>Room ID</label><input id="rc-id" placeholder="Enter ID" /></div>
+          <div><label>Password</label><input id="rc-pass" placeholder="Enter Pass" /></div>
+        </div>
+        <label>Captain Visibility (Group-Locked)</label>
+        <select id="rc-reveal">
+          <option value="false">LOCKED (Hidden from captains)</option>
+          <option value="true">REVEALED (Visible to this group only)</option>
+        </select>
+        <button onclick="saveRoomConfig()">Update This Group's Room</button>
+      </div>
+
+      <!-- SUPPORT TICKETS INBOX -->
+      <div class="card" id="panel-tickets">
+        <h2 class="card-title">Support Tickets Inbox</h2>
+        <div id="admin-tickets-list"></div>
+      </div>
+
+      <!-- SCOREKEEPER -->
+      <div class="card" id="panel-score">
+        <h2 class="card-title">Scorekeeper Match Entry</h2>
+        <div class="grid-2">
+          <div>
+            <label>Group</label>
+            <select id="sc-group" onchange="renderScoreInputs()"><option>Group A</option><option>Group B</option><option>Group C</option></select>
+          </div>
+          <div>
+            <label>Match #</label>
+            <input id="sc-match" type="number" value="1" min="1" />
+          </div>
+        </div>
+        <div id="score-inputs-list" style="margin-top:12px;"></div>
+        <button onclick="saveMatchScores()">Save Match Scores</button>
+      </div>
+
+      <!-- SQUADS MANAGEMENT & CAPTAIN PIN RESET -->
+      <div class="card" id="panel-squads">
+        <h2 class="card-title">Squad Verification, Groups &amp; PINs</h2>
+        <div id="admin-squads-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5-TAB BOTTOM NAVIGATION -->
+<nav>
+  <button class="active" data-tab="home" onclick="switchTab('home', this)">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+    Home
+  </button>
+  <button data-tab="register" onclick="switchTab('register', this)">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    Register
+  </button>
+  <button data-tab="hub" onclick="switchTab('hub', this)">
+    <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg>
+    Live Hub
+  </button>
+  <button data-tab="rules" onclick="switchTab('rules', this)">
+    <svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+    Rules
+  </button>
+  <button data-tab="admin" onclick="switchTab('admin', this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Admin
+  </button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, setDoc, deleteDoc }
+    from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyClVfK4z_dV9LEfq7tGw6-ALynIEJLy4s8",
+    authDomain: "beu-esports-club.firebaseapp.com",
+    projectId: "beu-esports-club",
+    storageBucket: "beu-esports-club.firebasestorage.app",
+    messagingSenderId: "964923500859",
+    appId: "1:964923500859:web:b9f10d8210aecc14252f1e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const DEFAULT_PINS = { head: "BEU2026", host: "HOST2026", score: "SCORE2026", mod: "MOD2026" };
+  const PLACE_PTS = { 1:12, 2:9, 3:8, 4:7, 5:6, 6:5, 7:4, 8:3, 9:2, 10:1, 11:0, 12:0 };
+  const GROUPS_LIST = ["Group A", "Group B", "Group C", "Grand Final"];
+
+  let rolePins = { ...DEFAULT_PINS };
+  let allSquads = [];
+  let allMatches = [];
+  let allRooms = {};
+  let allTickets = [];
+  let activeSlotGroup = "Group A";
+  let standingFilter = "ALL";
+  let loggedCaptain = null;
+  let currentAdminRole = null;
+
+  const normPhone = p => (p || "").replace(/\D/g, "").slice(-10);
+
+  // --- CUSTOM TOAST (SUCCESS / ERROR) ---
+  let toastTimer = null;
+  function toast(msg, isError = false) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = isError ? "error" : "";
+    t.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.style.display = "none", isError ? 3200 : 2400);
+  }
+
+  // --- CUSTOM IN-APP MODALS (No browser URL popup!) ---
+  let modalResolve = null;
+  let modalHasInput = false;
+
+  function showConfirm(title, message, okText = "Confirm") {
+    return new Promise(resolve => {
+      modalResolve = resolve;
+      modalHasInput = false;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-msg").textContent = message;
+      document.getElementById("modal-input").style.display = "none";
+      document.getElementById("modal-ok").textContent = okText;
+      document.getElementById("app-modal").classList.add("show");
+    });
+  }
+
+  function showPrompt(title, message, placeholder = "", okText = "Save") {
+    return new Promise(resolve => {
+      modalResolve = resolve;
+      modalHasInput = true;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-msg").textContent = message;
+      const inp = document.getElementById("modal-input");
+      inp.value = "";
+      inp.placeholder = placeholder;
+      inp.style.display = "block";
+      document.getElementById("modal-ok").textContent = okText;
+      document.getElementById("app-modal").classList.add("show");
+      setTimeout(() => inp.focus(), 100);
+    });
+  }
+
+  window.closeModal = (val) => {
+    document.getElementById("app-modal").classList.remove("show");
+    if (modalResolve) { modalResolve(val); modalResolve = null; }
+  };
+
+  window.confirmModal = () => {
+    const val = modalHasInput ? document.getElementById("modal-input").value.trim() : true;
+    window.closeModal(val);
+  };
+
+  window.copyText = (txt, label) => {
+    navigator.clipboard.writeText(txt).then(() => toast(label + " copied!"));
+  };
+
+  window.switchTab = (tab, btn) => {
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.jumpTo = (tab) => {
+    const btn = document.querySelector(`nav button[data-tab="${tab}"]`);
+    window.switchTab(tab, btn);
+  };
+
+  window.openCaptainPortal = () => {
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+    document.getElementById("tab-captain").classList.add("active");
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.switchHubView = (view) => {
+    document.getElementById("hub-slots-view").style.display = view === "slots" ? "block" : "none";
+    document.getElementById("hub-standings-view").style.display = view === "standings" ? "block" : "none";
+    document.getElementById("seg-slots-btn").classList.toggle("active", view === "slots");
+    document.getElementById("seg-standings-btn").classList.toggle("active", view === "standings");
+  };
+
+  // --- REAL-TIME LISTENERS ---
+  onSnapshot(doc(db, "config", "pins"), snap => {
+    if (snap.exists()) {
+      rolePins = { ...DEFAULT_PINS, ...snap.data() };
+    }
+    document.getElementById("pin-head").value = rolePins.head;
+    document.getElementById("pin-host").value = rolePins.host;
+    document.getElementById("pin-score").value = rolePins.score;
+    document.getElementById("pin-mod").value = rolePins.mod;
+ const savedRole = localStorage.getItem("beu_admin_role");
+if (savedRole && !currentAdminRole) {
+  currentAdminRole = savedRole;
+  document.getElementById("admin-login-box").style.display = "none";
+  document.getElementById("admin-panel").style.display = "block";
+  document.getElementById("active-role-label").textContent = "Role: " + savedRole.toUpperCase();
+  document.getElementById("panel-pins").style.display = (savedRole === "head") ? "block" : "none";
+  document.getElementById("panel-room").style.display = (savedRole === "head" || savedRole === "host") ? "block" : "none";
+  document.getElementById("panel-tickets").style.display = (savedRole === "head" || savedRole === "mod") ? "block" : "none";
+  document.getElementById("panel-score").style.display = (savedRole === "head" || savedRole === "score") ? "block" : "none";
+  document.getElementById("panel-squads").style.display = (savedRole === "head" || savedRole === "mod") ? "block" : "none";
+}
+
+  });
+
+  onSnapshot(collection(db, "rooms"), snap => {
+    allRooms = {};
+    snap.docs.forEach(d => allRooms[d.id] = d.data());
+    renderTimersStrip();
+    renderCaptainPortal();
+  });
+
+  onSnapshot(collection(db, "squads"), snap => {
+    allSquads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("stat-total").textContent = allSquads.length;
+    document.getElementById("stat-verified").textContent = allSquads.filter(s => s.status === "VERIFIED").length;
+    const savedCapId = localStorage.getItem("beu_cap_id");
+if (savedCapId && !loggedCaptain) {
+  const match = allSquads.find(s => s.id === savedCapId);
+  if (match) {
+    loggedCaptain = match;
+    document.getElementById("cap-login-box").style.display = "none";
+    document.getElementById("cap-portal-box").style.display = "block";
+  }
+}
+if (loggedCaptain) {
+  loggedCaptain = allSquads.find(s => s.id === loggedCaptain.id) || null;
+  renderCaptainPortal();
+  renderCaptainTickets();
+}
+
+    renderSlots();
+    renderAdminSquads();
+    renderScoreInputs();
+  });
+
+  onSnapshot(collection(db, "matches"), snap => {
+    allMatches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("stat-matches").textContent = allMatches.length;
+    renderStandings();
+  });
+
+  onSnapshot(collection(db, "tickets"), snap => {
+    allTickets = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+    renderCaptainTickets();
+    renderAdminTickets();
+  });
+
+  // --- MULTI-MATCH HORIZONTAL TIMERS ---
+  function renderTimersStrip() {
+    const strip = document.getElementById("timers-strip");
+    strip.innerHTML = GROUPS_LIST.map(grp => {
+      const r = allRooms[grp] || {};
+      return `
+        <div class="timer-card">
+          <div class="tc-stage">${grp}</div>
+          <div class="tc-map">${r.map || "Map TBD"}</div>
+          <div class="tc-time" data-target="${r.matchTime || ""}">--:--:--</div>
+          <div class="tc-status">${r.revealed ? "🟢 Room Open (Login)" : "🔒 Locked"}</div>
+        </div>
+      `;
+    }).join("");
+    updateAllCountdowns();
+  }
+
+  function updateAllCountdowns() {
+    document.querySelectorAll(".tc-time").forEach(el => {
+      const t = el.dataset.target;
+      if (!t) { el.textContent = "TBD"; return; }
+      const diff = new Date(t).getTime() - Date.now();
+      if (diff <= 0) { el.textContent = "LIVE NOW"; return; }
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      el.textContent = `${h}:${m}:${s}`;
+    });
+  }
+  setInterval(updateAllCountdowns, 1000);
+
+  // --- SQUAD REGISTRATION ---
+  document.getElementById("reg-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      await addDoc(collection(db, "squads"), {
+        squadName: document.getElementById("r-squad").value.trim(),
+        college: document.getElementById("r-college").value.trim(),
+        captainName: document.getElementById("r-cap-name").value.trim(),
+        captainPhone: document.getElementById("r-cap-phone").value.trim(),
+        teamPin: document.getElementById("r-pin").value.trim(),
+        players: [
+          { ign: document.getElementById("p1-ign").value.trim(), uid: document.getElementById("p1-uid").value.trim() },
+          { ign: document.getElementById("p2-ign").value.trim(), uid: document.getElementById("p2-uid").value.trim() },
+          { ign: document.getElementById("p3-ign").value.trim(), uid: document.getElementById("p3-uid").value.trim() },
+          { ign: document.getElementById("p4-ign").value.trim(), uid: document.getElementById("p4-uid").value.trim() }
+        ],
+        sub: { ign: document.getElementById("sub-ign").value.trim(), uid: document.getElementById("sub-uid").value.trim() },
+        status: "PENDING", group: "Unallocated", slot: null, createdAt: Date.now()
+      });
+      e.target.reset();
+      toast("Registered! Use WhatsApp + PIN to log in.");
+    } catch (err) {
+      toast("Registration failed: " + err.message, true);
+    }
+  });
+
+  // --- CAPTAIN LOGIN & GROUP-LOCKED PORTAL ---
+  window.captainLogin = () => {
+    const phone = normPhone(document.getElementById("cap-phone-in").value);
+    const pin = document.getElementById("cap-pin-in").value.trim();
+    if (!phone || !pin) return toast("Enter both WhatsApp number and Team PIN.", true);
+    const found = allSquads.find(s => normPhone(s.captainPhone) === phone && String(s.teamPin) === pin);
+    if (!found) return toast("No squad matched that WhatsApp and PIN.", true);
+    loggedCaptain = found;
+    localStorage.setItem("beu_cap_id", found.id);
+    document.getElementById("cap-login-box").style.display = "none";
+    document.getElementById("cap-portal-box").style.display = "block";
+    renderCaptainPortal();
+    renderCaptainTickets();
+  };
+
+  window.captainLogout = () => {
+    localStorage.removeItem("beu_cap_id");
+    loggedCaptain = null;
+    document.getElementById("cap-portal-box").style.display = "none";
+    document.getElementById("cap-login-box").style.display = "block";
+    document.getElementById("cap-pin-in").value = "";
+  };
+
+  function renderCaptainPortal() {
+    if (!loggedCaptain) return;
+    document.getElementById("cp-squad-name").textContent = loggedCaptain.squadName;
+    document.getElementById("cp-college").textContent = loggedCaptain.college;
+    document.getElementById("cp-group").textContent = loggedCaptain.group || "Unallocated";
+    document.getElementById("cp-slot").textContent = loggedCaptain.slot ? `#${loggedCaptain.slot}` : "—";
+
+    const box = document.getElementById("cp-room-area");
+    if (loggedCaptain.status === "PENDING") {
+      box.innerHTML = `<p style="color:var(--amber);font-weight:700;">⏳ Awaiting Admin Verification</p><p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Once approved and assigned to a group, your room credentials will appear here.</p>`;
+      return;
+    }
+    if (loggedCaptain.status === "REJECTED") {
+      box.innerHTML = `<p style="color:var(--danger);font-weight:700;">❌ Registration Rejected</p><p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Submit a support ticket below if you believe this is a mistake.</p>`;
+      return;
+    }
+    const room = allRooms[loggedCaptain.group];
+    if (!loggedCaptain.group || loggedCaptain.group === "Unallocated" || loggedCaptain.group === "Standby") {
+      box.innerHTML = `<p style="color:var(--silver);font-weight:600;">Group Not Assigned Yet</p><p style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Check back once the coordinator assigns your group.</p>`;
+      return;
+    }
+    if (!room || !room.revealed) {
+      box.innerHTML = `<p style="color:var(--silver);font-weight:700;">🔒 ${loggedCaptain.group} Room Locked</p><p style="font-size:0.74rem;color:var(--muted);margin-top:4px;">Only captains in ${loggedCaptain.group} will see the ID &amp; Password once revealed.</p>`;
+      return;
+    }
+    box.innerHTML = `
+      <div style="font-size:0.74rem;color:var(--crimson);font-weight:700;margin-bottom:6px;">${loggedCaptain.group} • ${room.map || ''}</div>
+      <div class="cred-row">
+        <div><span>ROOM ID</span><b>${room.roomId || '-'}</b></div>
+        <button class="copy-btn" onclick="copyText('${room.roomId || ''}', 'Room ID')">Copy</button>
+      </div>
+      <div class="cred-row">
+        <div><span>PASSWORD</span><b style="color:var(--green);">${room.password || '-'}</b></div>
+        <button class="copy-btn" onclick="copyText('${room.password || ''}', 'Password')">Copy</button>
+      </div>
+    `;
+  }
+
+  // --- IN-APP SUPPORT TICKETS ---
+  window.submitTicket = async () => {
+    if (!loggedCaptain) return;
+    const msg = document.getElementById("tk-msg").value.trim();
+    if (!msg) return toast("Please describe your issue.", true);
+    await addDoc(collection(db, "tickets"), {
+      squadId: loggedCaptain.id,
+      squadName: loggedCaptain.squadName,
+      group: loggedCaptain.group || "Unallocated",
+      captainPhone: loggedCaptain.captainPhone || "",
+      category: document.getElementById("tk-cat").value,
+      message: msg,
+      status: "OPEN",
+      adminReply: "",
+      createdAt: Date.now()
+    });
+    document.getElementById("tk-msg").value = "";
+    toast("Ticket submitted to Admin!");
+  };
+
+  function renderCaptainTickets() {
+    const div = document.getElementById("cap-tickets-list");
+    if (!div || !loggedCaptain) return;
+    const mine = allTickets.filter(t => t.squadId === loggedCaptain.id);
+    div.innerHTML = mine.map(t => `
+      <div class="item-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:0.8rem;">${t.category}</b>
+          <span class="badge ${t.status}">${t.status}</span>
+        </div>
+        <p style="font-size:0.78rem;color:var(--silver);margin-top:4px;">${t.message}</p>
+        ${t.adminReply ? `<div style="margin-top:6px;padding:7px 9px;background:rgba(16,185,129,0.1);border-left:2px solid var(--green);font-size:0.75rem;color:#A7F3D0;"><b>Admin:</b> ${t.adminReply}</div>` : ""}
+      </div>
+    `).join("") || `<p style="font-size:0.76rem;color:var(--muted);">No tickets submitted yet.</p>`;
+  }
+
+  // --- SLOTS & STANDINGS ---
+  window.showSlotGroup = (grp, btn) => {
+    activeSlotGroup = grp;
+    btn.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderSlots();
+  };
+
+  function renderSlots() {
+    const tb = document.getElementById("slots-tbody");
+    const list = allSquads.filter(s => s.group === activeSlotGroup).sort((a, b) => (a.slot || 99) - (b.slot || 99));
+    tb.innerHTML = list.length ? list.map((s, i) => `
+      <tr>
+        <td><b style="color:var(--crimson);">${activeSlotGroup === "Standby" ? "SB-" : "#"}${s.slot || i + 1}</b></td>
+        <td><b>${s.squadName}</b></td>
+        <td style="color:var(--muted);">${s.college || '-'}</td>
+        <td><span class="badge ${s.status}">${s.status}</span></td>
+      </tr>
+    `).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;">No squads in ${activeSlotGroup} yet.</td></tr>`;
+  }
+
+  window.filterStandings = (grp, btn) => {
+    standingFilter = grp;
+    btn.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    renderStandings();
+  };
+
+  function renderStandings() {
+    const map = {};
+    const filtered = standingFilter === "ALL" ? allMatches : allMatches.filter(m => m.group === standingFilter);
+    filtered.forEach(m => {
+      (m.results || []).forEach(r => {
+        if (!map[r.squadName]) map[r.squadName] = { squad: r.squadName, mp: 0, ww: 0, pPts: 0, kills: 0, total: 0 };
+        map[r.squadName].mp += 1;
+        if (Number(r.placement) === 1) map[r.squadName].ww += 1;
+        map[r.squadName].pPts += Number(r.placementPts || 0);
+        map[r.squadName].kills += Number(r.kills || 0);
+        map[r.squadName].total += Number(r.totalPts || 0);
+      });
+    });
+    const sorted = Object.values(map).sort((a, b) =>
+      b.total - a.total || b.ww - a.ww || b.kills - a.kills || b.pPts - a.pPts
+    );
+    const pod = document.getElementById("podium-box");
+    pod.innerHTML = sorted.length >= 3 ? `
+      <div class="pod-card p2"><div class="pod-rank">#2</div><div class="pod-name">${sorted[1].squad}</div><div class="pod-pts">${sorted[1].total} pts</div></div>
+      <div class="pod-card p1"><div class="pod-rank">👑 #1</div><div class="pod-name">${sorted[0].squad}</div><div class="pod-pts">${sorted[0].total} pts</div></div>
+      <div class="pod-card p3"><div class="pod-rank">#3</div><div class="pod-name">${sorted[2].squad}</div><div class="pod-pts">${sorted[2].total} pts</div></div>
+    ` : "";
+
+    const tb = document.getElementById("standings-tbody");
+    tb.innerHTML = sorted.length ? sorted.map((s, i) => `
+      <tr>
+        <td><b style="color:${i === 0 ? '#FBBF24' : 'var(--silver)'};">${i + 1}</b></td>
+        <td><b>${s.squad}</b></td><td>${s.mp}</td><td>${s.ww}</td><td>${s.pPts}</td><td>${s.kills}</td><td><b style="color:var(--crimson);">${s.total}</b></td>
+      </tr>
+    `).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px;">No match scores recorded yet.</td></tr>`;
+  }
+
+  // --- ADMIN AUTH & CONTROLS ---
+  window.adminLogin = () => {
+    const role = document.getElementById("admin-role").value;
+    const pin = document.getElementById("admin-pin").value.trim();
+    if (pin !== rolePins[role]) return toast("Invalid PIN for selected role!", true);
+    currentAdminRole = role;
+    localStorage.setItem("beu_admin_role", role);
+    document.getElementById("admin-login-box").style.display = "none";
+    document.getElementById("admin-panel").style.display = "block";
+    document.getElementById("active-role-label").textContent = "Role: " + role.toUpperCase();
+    document.getElementById("panel-pins").style.display = (role === "head") ? "block" : "none";
+    document.getElementById("panel-room").style.display = (role === "head" || role === "host") ? "block" : "none";
+    document.getElementById("panel-tickets").style.display = (role === "head" || role === "mod") ? "block" : "none";
+    document.getElementById("panel-score").style.display = (role === "head" || role === "score") ? "block" : "none";
+    document.getElementById("panel-squads").style.display = (role === "head" || role === "mod") ? "block" : "none";
+    loadRoomForm();
+    renderAdminSquads();
+    renderAdminTickets();
+    renderScoreInputs();
+  };
+
+  window.adminLogout = () => {
+    localStorage.removeItem("beu_admin_role");
+    currentAdminRole = null;
+    document.getElementById("admin-panel").style.display = "none";
+    document.getElementById("admin-login-box").style.display = "block";
+    document.getElementById("admin-pin").value = "";
+  };
+
+  window.saveAdminPins = async () => {
+    const newPins = {
+      head: document.getElementById("pin-head").value.trim(),
+      host: document.getElementById("pin-host").value.trim(),
+      score: document.getElementById("pin-score").value.trim(),
+      mod: document.getElementById("pin-mod").value.trim()
+    };
+    if (!newPins.head || !newPins.host || !newPins.score || !newPins.mod) return toast("PINs cannot be empty!", true);
+    await setDoc(doc(db, "config", "pins"), newPins);
+    toast("All Role PINs updated live!");
+  };
+
+  window.loadRoomForm = () => {
+    const grp = document.getElementById("rc-group").value;
+    const r = allRooms[grp] || {};
+    document.getElementById("rc-map").value = r.map || "Bermuda";
+    document.getElementById("rc-time").value = r.matchTime || "";
+    document.getElementById("rc-id").value = r.roomId || "";
+    document.getElementById("rc-pass").value = r.password || "";
+    document.getElementById("rc-reveal").value = r.revealed ? "true" : "false";
+  };
+
+  window.saveRoomConfig = async () => {
+    const grp = document.getElementById("rc-group").value;
+    await setDoc(doc(db, "rooms", grp), {
+      groupName: grp,
+      map: document.getElementById("rc-map").value,
+      matchTime: document.getElementById("rc-time").value,
+      roomId: document.getElementById("rc-id").value.trim(),
+      password: document.getElementById("rc-pass").value.trim(),
+      revealed: document.getElementById("rc-reveal").value === "true"
+    });
+    toast(`${grp} room & timer saved!`);
+  };
+
+  function renderAdminTickets() {
+    const div = document.getElementById("admin-tickets-list");
+    if (!div) return;
+    div.innerHTML = allTickets.map(t => `
+      <div class="item-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>${t.squadName} <span style="font-size:0.7rem;color:var(--muted);">(${t.group})</span></b>
+          <span class="badge ${t.status}">${t.status}</span>
+        </div>
+        <div style="font-size:0.74rem;color:var(--crimson);margin-top:2px;">${t.category}</div>
+        <p style="font-size:0.78rem;color:var(--silver);margin-top:4px;">${t.message}</p>
+        <input id="reply-${t.id}" placeholder="Type admin reply..." value="${t.adminReply || ''}" style="margin-top:6px;padding:7px 10px;font-size:0.78rem;" />
+        <div class="row-actions">
+          <button class="small" style="background:#065F46;" onclick="replyTicket('${t.id}','RESOLVED')">Reply &amp; Resolve</button>
+          <button class="small secondary" onclick="replyTicket('${t.id}','OPEN')">Keep Open</button>
+          <button class="small secondary" onclick="deleteTicket('${t.id}')">Del</button>
+        </div>
+      </div>
+    `).join("") || `<p style="font-size:0.8rem;color:var(--muted);">No support tickets yet.</p>`;
+  }
+
+  window.replyTicket = async (id, status) => {
+    const reply = document.getElementById("reply-" + id).value.trim();
+    await updateDoc(doc(db, "tickets", id), { adminReply: reply, status });
+    toast("Ticket updated!");
+  };
+
+  window.deleteTicket = async (id) => {
+    const ok = await showConfirm("Delete Ticket", "Are you sure you want to permanently delete this support ticket?", "Delete");
+    if (ok) {
+      await deleteDoc(doc(db, "tickets", id));
+      toast("Ticket deleted");
+    }
+  };
+
+  function renderAdminSquads() {
+    const div = document.getElementById("admin-squads-list");
+    if (!div) return;
+    div.innerHTML = allSquads.map(s => `
+      <div class="item-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>${s.squadName}</b>
+          <span class="badge ${s.status}">${s.status}</span>
+        </div>
+        <div style="font-size:0.73rem;color:var(--muted);margin-top:2px;">
+          ${s.college} • ${s.captainName} (${s.captainPhone}) • <span style="color:var(--amber);">PIN: ${s.teamPin || 'None'}</span>
+        </div>
+        <div class="row-actions">
+          <button class="small" style="background:#065F46;" onclick="setStatus('${s.id}','VERIFIED')">Approve</button>
+          <button class="small" style="background:#991B1B;" onclick="setStatus('${s.id}','REJECTED')">Reject</button>
+          <select style="width:auto;padding:5px 8px;font-size:0.72rem;" onchange="assignGroup('${s.id}', this.value)">
+            ${["Unallocated","Group A","Group B","Group C","Standby"].map(g =>
+              `<option value="${g}" ${s.group === g ? "selected" : ""}>${g}</option>`
+            ).join("")}
+          </select>
+          <button class="small secondary" onclick="resetSquadPin('${s.id}')">Reset PIN</button>
+          <button class="small secondary" onclick="removeSquad('${s.id}')">Del</button>
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--muted);font-size:0.82rem;">No squads registered yet.</p>`;
+  }
+
+  window.setStatus = async (id, status) => {
+    await updateDoc(doc(db, "squads", id), { status });
+    toast("Marked " + status);
+  };
+
+  window.assignGroup = async (id, group) => {
+    const existing = allSquads.filter(s => s.group === group && s.id !== id).length;
+    await updateDoc(doc(db, "squads", id), { group, slot: group === "Unallocated" ? null : existing + 1 });
+    toast("Assigned to " + group);
+  };
+
+  window.resetSquadPin = async (id) => {
+    const np = await showPrompt("Reset Team PIN", "Enter a new 4-digit Team PIN for this squad:", "e.g. 4589", "Update PIN");
+    if (np === null) return;
+    if (np.length >= 4) {
+      await updateDoc(doc(db, "squads", id), { teamPin: np });
+      toast("Team PIN updated!");
+    } else {
+      toast("PIN must be at least 4 characters.", true);
+    }
+  };
+
+  window.removeSquad = async (id) => {
+    const ok = await showConfirm("Delete Squad", "Are you sure you want to remove this squad from the tournament?", "Delete");
+    if (ok) {
+      await deleteDoc(doc(db, "squads", id));
+      toast("Squad deleted");
+    }
+  };
+
+  window.renderScoreInputs = () => {
+    const grp = document.getElementById("sc-group").value;
+    const list = allSquads.filter(s => s.group === grp);
+    const box = document.getElementById("score-inputs-list");
+    box.innerHTML = list.map(s => `
+      <div class="grid-2" style="margin-bottom:8px;align-items:center;">
+        <div style="font-size:0.82rem;font-weight:600;">${s.squadName}</div>
+        <div class="grid-2">
+          <input type="number" class="sc-place" data-id="${s.id}" data-name="${s.squadName}" placeholder="Rank 1-12" min="1" max="12" />
+          <input type="number" class="sc-kills" data-id="${s.id}" placeholder="Kills" min="0" />
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--muted);font-size:0.8rem;">Assign squads to ${grp} first.</p>`;
+  };
+
+  window.saveMatchScores = async () => {
+    const grp = document.getElementById("sc-group").value;
+    const matchNumber = Number(document.getElementById("sc-match").value || 1);
+    const places = document.querySelectorAll(".sc-place");
+    const kills = document.querySelectorAll(".sc-kills");
+    const results = [];
+    places.forEach((p, i) => {
+      const rank = Number(p.value);
+      const k = Number(kills[i].value || 0);
+      if (rank >= 1 && rank <= 12) {
+        const pPts = PLACE_PTS[rank] || 0;
+        results.push({
+          squadId: p.dataset.id,
+          squadName: p.dataset.name,
+          placement: rank,
+          kills: k,
+          placementPts: pPts,
+          totalPts: pPts + k
+        });
+      }
+    });
+    if (!results.length) return toast("Enter at least one squad's rank!", true);
+    await addDoc(collection(db, "matches"), { group: grp, matchNumber, results, createdAt: Date.now() });
+    toast("Match scores saved!");
+  };
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
