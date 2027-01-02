@@ -264,12 +264,46 @@
     nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
     nav button.active { color: var(--crimson); background: rgba(229,9,20,0.1); }
 
+    /* TOAST (Success + Error) */
     #toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: var(--green); color: #052e16; padding: 9px 18px;
+      background: var(--green); color: #052e16; padding: 10px 18px;
       border-radius: 99px; font-size: 0.78rem; font-weight: 700;
-      display: none; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      display: none; z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      max-width: 90vw; text-align: center;
     }
+    #toast.error {
+      background: var(--crimson); color: var(--white);
+      border: 1px solid #FF4D57; box-shadow: 0 8px 24px var(--crimson-glow);
+    }
+
+    /* CUSTOM DARK ESPORTS MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 400;
+      background: rgba(5, 5, 8, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+      animation: fadeIn 0.16s ease;
+    }
+    .modal-overlay.show { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      width: 100%; max-width: 340px;
+      background: var(--card);
+      border: 1px solid rgba(229,9,20,0.55);
+      border-radius: 16px; padding: 20px 18px;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.7), 0 0 24px rgba(229,9,20,0.18);
+    }
+    .modal-card h3 {
+      font-size: 1.05rem; color: var(--white); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .modal-card h3::before {
+      content: ""; width: 4px; height: 15px; background: var(--crimson); border-radius: 2px;
+    }
+    .modal-card p { font-size: 0.82rem; color: var(--silver); line-height: 1.45; margin-bottom: 10px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .modal-actions button { margin: 0; padding: 10px; font-size: 0.82rem; }
+
     .item-block { border-bottom: 1px solid var(--border); padding: 12px 0; }
     .item-block:last-child { border-bottom: none; }
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
@@ -284,6 +318,19 @@
 <body>
 
 <div id="toast">Saved!</div>
+
+<!-- CUSTOM IN-APP MODAL (Replaces alert / confirm / prompt) -->
+<div id="app-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3 id="modal-title">Notice</h3>
+    <p id="modal-msg"></p>
+    <input id="modal-input" style="display:none;margin-top:6px;" />
+    <div class="modal-actions">
+      <button id="modal-cancel" class="secondary" onclick="closeModal(null)">Cancel</button>
+      <button id="modal-ok" onclick="confirmModal()">OK</button>
+    </div>
+  </div>
+</div>
 
 <header>
   <div class="brand">
@@ -329,7 +376,7 @@
     </div>
   </div>
 
-  <!-- CAPTAIN PORTAL VIEW (Opened from Home Button) -->
+  <!-- CAPTAIN PORTAL VIEW -->
   <div id="tab-captain" class="tab-view">
     <div class="card" id="cap-login-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -643,11 +690,58 @@
 
   const normPhone = p => (p || "").replace(/\D/g, "").slice(-10);
 
-  function toast(msg) {
+  // --- CUSTOM TOAST (SUCCESS / ERROR) ---
+  let toastTimer = null;
+  function toast(msg, isError = false) {
     const t = document.getElementById("toast");
-    t.textContent = msg; t.style.display = "block";
-    setTimeout(() => t.style.display = "none", 2400);
+    t.textContent = msg;
+    t.className = isError ? "error" : "";
+    t.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.style.display = "none", isError ? 3200 : 2400);
   }
+
+  // --- CUSTOM IN-APP MODALS (No browser URL popup!) ---
+  let modalResolve = null;
+  let modalHasInput = false;
+
+  function showConfirm(title, message, okText = "Confirm") {
+    return new Promise(resolve => {
+      modalResolve = resolve;
+      modalHasInput = false;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-msg").textContent = message;
+      document.getElementById("modal-input").style.display = "none";
+      document.getElementById("modal-ok").textContent = okText;
+      document.getElementById("app-modal").classList.add("show");
+    });
+  }
+
+  function showPrompt(title, message, placeholder = "", okText = "Save") {
+    return new Promise(resolve => {
+      modalResolve = resolve;
+      modalHasInput = true;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-msg").textContent = message;
+      const inp = document.getElementById("modal-input");
+      inp.value = "";
+      inp.placeholder = placeholder;
+      inp.style.display = "block";
+      document.getElementById("modal-ok").textContent = okText;
+      document.getElementById("app-modal").classList.add("show");
+      setTimeout(() => inp.focus(), 100);
+    });
+  }
+
+  window.closeModal = (val) => {
+    document.getElementById("app-modal").classList.remove("show");
+    if (modalResolve) { modalResolve(val); modalResolve = null; }
+  };
+
+  window.confirmModal = () => {
+    const val = modalHasInput ? document.getElementById("modal-input").value.trim() : true;
+    window.closeModal(val);
+  };
 
   window.copyText = (txt, label) => {
     navigator.clipboard.writeText(txt).then(() => toast(label + " copied!"));
@@ -774,17 +868,19 @@
         status: "PENDING", group: "Unallocated", slot: null, createdAt: Date.now()
       });
       e.target.reset();
-      toast("Registered! Use your WhatsApp + PIN to log in.");
-    } catch (err) { alert("Error: " + err.message); }
+      toast("Registered! Use WhatsApp + PIN to log in.");
+    } catch (err) {
+      toast("Registration failed: " + err.message, true);
+    }
   });
 
   // --- CAPTAIN LOGIN & GROUP-LOCKED PORTAL ---
   window.captainLogin = () => {
     const phone = normPhone(document.getElementById("cap-phone-in").value);
     const pin = document.getElementById("cap-pin-in").value.trim();
-    if (!phone || !pin) return alert("Enter both WhatsApp number and Team PIN.");
+    if (!phone || !pin) return toast("Enter both WhatsApp number and Team PIN.", true);
     const found = allSquads.find(s => normPhone(s.captainPhone) === phone && String(s.teamPin) === pin);
-    if (!found) return alert("No squad matched that WhatsApp number and PIN.");
+    if (!found) return toast("No squad matched that WhatsApp and PIN.", true);
     loggedCaptain = found;
     document.getElementById("cap-login-box").style.display = "none";
     document.getElementById("cap-portal-box").style.display = "block";
@@ -841,7 +937,7 @@
   window.submitTicket = async () => {
     if (!loggedCaptain) return;
     const msg = document.getElementById("tk-msg").value.trim();
-    if (!msg) return alert("Please describe your issue.");
+    if (!msg) return toast("Please describe your issue.", true);
     await addDoc(collection(db, "tickets"), {
       squadId: loggedCaptain.id,
       squadName: loggedCaptain.squadName,
@@ -937,7 +1033,7 @@
   window.adminLogin = () => {
     const role = document.getElementById("admin-role").value;
     const pin = document.getElementById("admin-pin").value.trim();
-    if (pin !== rolePins[role]) return alert("Invalid PIN for selected role!");
+    if (pin !== rolePins[role]) return toast("Invalid PIN for selected role!", true);
     currentAdminRole = role;
     document.getElementById("admin-login-box").style.display = "none";
     document.getElementById("admin-panel").style.display = "block";
@@ -967,7 +1063,7 @@
       score: document.getElementById("pin-score").value.trim(),
       mod: document.getElementById("pin-mod").value.trim()
     };
-    if (!newPins.head || !newPins.host || !newPins.score || !newPins.mod) return alert("PINs cannot be empty!");
+    if (!newPins.head || !newPins.host || !newPins.score || !newPins.mod) return toast("PINs cannot be empty!", true);
     await setDoc(doc(db, "config", "pins"), newPins);
     toast("All Role PINs updated live!");
   };
@@ -1023,7 +1119,11 @@
   };
 
   window.deleteTicket = async (id) => {
-    if (confirm("Delete this ticket?")) await deleteDoc(doc(db, "tickets", id));
+    const ok = await showConfirm("Delete Ticket", "Are you sure you want to permanently delete this support ticket?", "Delete");
+    if (ok) {
+      await deleteDoc(doc(db, "tickets", id));
+      toast("Ticket deleted");
+    }
   };
 
   function renderAdminSquads() {
@@ -1065,15 +1165,19 @@
   };
 
   window.resetSquadPin = async (id) => {
-    const np = prompt("Enter new 4-digit Team PIN for this squad:");
-    if (np && np.trim().length >= 4) {
-      await updateDoc(doc(db, "squads", id), { teamPin: np.trim() });
+    const np = await showPrompt("Reset Team PIN", "Enter a new 4-digit Team PIN for this squad:", "e.g. 4589", "Update PIN");
+    if (np === null) return;
+    if (np.length >= 4) {
+      await updateDoc(doc(db, "squads", id), { teamPin: np });
       toast("Team PIN updated!");
+    } else {
+      toast("PIN must be at least 4 characters.", true);
     }
   };
 
   window.removeSquad = async (id) => {
-    if (confirm("Delete this squad?")) {
+    const ok = await showConfirm("Delete Squad", "Are you sure you want to remove this squad from the tournament?", "Delete");
+    if (ok) {
       await deleteDoc(doc(db, "squads", id));
       toast("Squad deleted");
     }
@@ -1115,7 +1219,7 @@
         });
       }
     });
-    if (!results.length) return alert("Enter at least one squad's rank!");
+    if (!results.length) return toast("Enter at least one squad's rank!", true);
     await addDoc(collection(db, "matches"), { group: grp, matchNumber, results, createdAt: Date.now() });
     toast("Match scores saved!");
   };
